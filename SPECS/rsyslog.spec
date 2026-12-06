@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 113.1%{?dist}.1
+Release: 113.2%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -42,6 +42,8 @@ Patch20: rsyslog-8.2102.0-libcapng-no-cap-support.patch
 Patch21: rsyslog-8.2102.0-libcapng-no-cap-support2.patch
 
 Patch1001: CVE-2026-78002.patch
+# CVE-2026-19654 - from security.access.redhat.com: https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-19654.json
+Patch1002: rsyslog-8.2102.0-CVE-2026-19654.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -301,6 +303,7 @@ mv build doc
 %patch21 -p1
 
 %patch1001 -p1
+%patch1002 -p1 -b .CVE-2026-19654
 
 pushd ..
 %patch9 -p1 -b .openssl-compatibility
@@ -566,6 +569,9 @@ done
 
 
 %changelog
+* Sun Dec 06 2026 pmp <packager@ciq.com> - 8.2102.0-113.2.1
+- Fix CVE-2026-19654
+
 * Wed Sep 02 2026 Pratham Patel <ppatel@ciq.com> - 8.2102.0-113.1.1
 - Fix CVE-2026-78002
 
