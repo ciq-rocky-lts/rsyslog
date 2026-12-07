@@ -6,7 +6,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 7.2%{?dist}.1
+Release: 7.3%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 ExcludeArch: i686
@@ -60,6 +60,10 @@ Patch7: rsyslog-8.37.0-rhbz2081396-CVE-2022-24903.patch
 Patch1001: CVE-2026-78002.patch
 # CVE-2026-19654 - adapted from Rocky Linux: https://git.rockylinux.org/staging/src-rhel/rpms/rsyslog/-/raw/c8/SOURCES/RHEL-212704-imptcp-guard-iCurrLine-before-regex-match.patch (context lines adapted to the target tree)
 Patch1002: rsyslog-8.2102.0-CVE-2026-19654.patch
+# CVE-2026-129837 - adapted from github.com: https://github.com/rsyslog/rsyslog/commit/59c3657b02ae81426220ec6dd504dff2b395ce6e.diff (relative to the source it omits 43 changed lines)
+Patch1003: rsyslog-8.2102.0-CVE-2026-129837.patch
+# CVE-2026-92709
+Patch1004: rsyslog-8.2102.0-CVE-2026-92709.patch
 
 %package crypto
 Summary: Encryption support
@@ -295,6 +299,8 @@ mv build doc
 
 %patch1001 -p1 -b .CVE-2026-78002
 %patch1002 -p1 -b .CVE-2026-19654
+%patch1003 -p1 -b .CVE-2026-129837
+%patch1004 -p1 -b .CVE-2026-92709
 
 %build
 %ifarch sparc64
@@ -539,6 +545,10 @@ done
 %{_libdir}/rsyslog/omudpspoof.so
 
 %changelog
+* Thu Nov 26 2026 pmp <packager@ciq.com> - 8.2102.0-7.3.1
+- Fix CVE-2026-129837
+- Fix CVE-2026-92709
+
 * Wed Nov 25 2026 pmp <packager@ciq.com> - 8.2102.0-7.2.1
 - Fix CVE-2026-19654
 
