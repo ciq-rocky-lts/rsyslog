@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 113.2%{?dist}.1
+Release: 113.3%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -44,6 +44,12 @@ Patch21: rsyslog-8.2102.0-libcapng-no-cap-support2.patch
 Patch1001: CVE-2026-78002.patch
 # CVE-2026-19654 - from security.access.redhat.com: https://security.access.redhat.com/data/csaf/v2/vex/2026/cve-2026-19654.json
 Patch1002: rsyslog-8.2102.0-CVE-2026-19654.patch
+# CVE-2026-92709 - verbatim from gitlab.com (verified byte-identical): https://gitlab.com/ctrl-iq/linux/rocky/lts/src/rsyslog/-/raw/automation-2026-11-25-191015-lts86-8/SOURCES/rsyslog-8.2102.0-CVE-2026-92709.patch
+Patch1003: rsyslog-8.2102.0-CVE-2026-92709.patch
+# CVE-2026-129837 - verbatim from gitlab.com (verified byte-identical): https://gitlab.com/ctrl-iq/linux/rocky/lts/src/rsyslog/-/raw/automation-2026-11-26-031258-lts86-8/SOURCES/rsyslog-8.2102.0-CVE-2026-129837.patch
+Patch1004: rsyslog-8.2102.0-CVE-2026-129837.patch
+# CVE-2026-129833 - verbatim from gitlab.com (verified byte-identical): https://gitlab.com/ctrl-iq/linux/rocky/lts/src/rsyslog/-/raw/lts96-9/SOURCES/rsyslog-8.2412.0-CVE-2026-129833.patch
+Patch1005: rsyslog-8.2102.0-CVE-2026-129833.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -304,6 +310,9 @@ mv build doc
 
 %patch1001 -p1
 %patch1002 -p1 -b .CVE-2026-19654
+%patch1003 -p1 -b .CVE-2026-92709
+%patch1004 -p1 -b .CVE-2026-129837
+%patch1005 -p1 -b .CVE-2026-129833
 
 pushd ..
 %patch9 -p1 -b .openssl-compatibility
@@ -569,6 +578,11 @@ done
 
 
 %changelog
+* Fri Dec 11 2026 pmp <packager@ciq.com> - 8.2102.0-113.3.1
+- Fix CVE-2026-92709
+- Fix CVE-2026-129837
+- Fix CVE-2026-129833
+
 * Sun Dec 06 2026 pmp <packager@ciq.com> - 8.2102.0-113.2.1
 - Fix CVE-2026-19654
 
