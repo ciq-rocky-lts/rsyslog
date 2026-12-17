@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 57.1%{?dist}.3
+Release: 57.2%{?dist}.3
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -139,6 +139,8 @@ Patch72: rsyslog-8.24.0-rhbz2081395-imtcp-max-frame-size.patch
 Patch73: rsyslog-8.24.0-rhbz2081395-heap-overflow-CVE.patch
 
 Patch1001: CVE-2026-78002.patch
+# CVE-2026-92709
+Patch1002: CVE-2026-92709.patch
 
 %package crypto
 Summary: Encryption support
@@ -470,6 +472,7 @@ mv build doc
 
 
 %patch1001 -p1 -b .CVE-2026-78002
+%patch1002 -p1 -b .CVE-2026-92709
 
 autoreconf 
 
@@ -729,6 +732,9 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Wed Nov 25 2026 pmp <packager@ciq.com> - 8.24.0-57.2.3
+- Fix CVE-2026-92709
+
 * Thu Sep 03 2026 Pratham Patel <ppatel@ciq.com> - 8.24.0-57.1.3
 - Fix CVE-2026-78002
 
