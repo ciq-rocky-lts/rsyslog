@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2412.0
-Release: 1.3%{?dist}
+Release: 1.4%{?dist}
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -62,6 +62,8 @@ Patch1009: rsyslog-8.2412.0-CVE-2026-129834-imdtls.patch
 # https://github.com/rsyslog/rsyslog/commit/ae36932a6ac6b80c4a3e0f01745a812af411786a
 # https://github.com/rsyslog/rsyslog/commit/bee5bc96773d79fcda4bd13e23226f8c19cbe648
 Patch1010: rsyslog-8.2412.0-CVE-2026-129835-imdtls.patch
+# CVE-2026-92709 - adapted from github.com: https://github.com/rsyslog/rsyslog/commit/f3aa2ca062c418a8f9f656d5e969bb06b3676a2a.patch (relative to the source it omits 474 changed lines)
+Patch1011: rsyslog-8.2412.0-CVE-2026-92709.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -306,6 +308,7 @@ mv build doc
 %patch -P 1008 -p1
 %patch -P 1009 -p1
 %patch -P 1010 -p1
+%patch1011 -p1
 
 # Unpack qpid-proton for rhel
 %setup -q -D -T -b 6
@@ -572,6 +575,9 @@ done
 
 
 %changelog
+* Sat Dec 12 2026 pmp <packager@ciq.com> - 8.2412.0-1.4
+- Fix CVE-2026-92709
+
 * Wed Nov 18 2026 Pratham Patel <ppatel@ciq.com> - 8.2412.0-1.3
 - Fix CVE-2026-129837
 - Fix CVE-2026-129839
