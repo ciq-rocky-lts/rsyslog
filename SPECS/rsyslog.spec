@@ -14,7 +14,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.24.0
-Release: 57.2%{?dist}.3
+Release: 57.3%{?dist}.3
 License: (GPLv3+ and ASL 2.0)
 Group: System Environment/Daemons
 URL: http://www.rsyslog.com/
@@ -141,6 +141,38 @@ Patch73: rsyslog-8.24.0-rhbz2081395-heap-overflow-CVE.patch
 Patch1001: CVE-2026-78002.patch
 # CVE-2026-92709
 Patch1002: CVE-2026-92709.patch
+# CVE-2026-129839
+Patch1003: CVE-2026-129839.patch
+# CVE-2026-146712
+Patch1004: CVE-2026-146712.patch
+# CVE-2026-146716
+Patch1005: CVE-2026-146716.patch
+# CVE-2026-146718
+Patch1006: CVE-2026-146718.patch
+# CVE-2026-146719
+Patch1007: CVE-2026-146719.patch
+# CVE-2026-146722
+Patch1008: CVE-2026-146722.patch
+# CVE-2026-146721
+Patch1009: CVE-2026-146721.patch
+# CVE-2026-146723
+Patch1010: CVE-2026-146723.patch
+# CVE-2026-146724
+Patch1011: CVE-2026-146724.patch
+# CVE-2026-151658
+Patch1012: CVE-2026-151658.patch
+# CVE-2026-129837 - backported from upstream rsyslog commit 59c3657b0: https://github.com/rsyslog/rsyslog/commit/59c3657b02ae81426220ec6dd504dff2b395ce6e
+Patch1013: CVE-2026-129837.patch
+# CVE-2026-129829 - backported from upstream rsyslog commits 02c74f597 and 3e55c09d6, plus the parse-cursor line of d2fcc3dd9 (with UseSysTimeStamp the raw message now carries the receive timestamp): https://github.com/rsyslog/rsyslog/commit/02c74f59737094e7ecc55f7df8d64d197538fe5b
+Patch1014: CVE-2026-129829.patch
+# CVE-2026-129830 - backported from upstream rsyslog commit fc9a1e91d: https://github.com/rsyslog/rsyslog/commit/fc9a1e91d8bba76faf7a4349dc3b1cda0e47254f
+Patch1015: CVE-2026-129830.patch
+# CVE-2026-129832 - backported from upstream rsyslog commit 4922c251b: https://github.com/rsyslog/rsyslog/commit/4922c251bdcff06e55033d48a32f0267dfc40f8e
+Patch1016: CVE-2026-129832.patch
+# CVE-2026-129838 - backported from upstream rsyslog commit b78142961: https://github.com/rsyslog/rsyslog/commit/b78142961aa7204b1ac49cd406c509ecbd6e2047
+Patch1017: CVE-2026-129838.patch
+# imuxsock: release messages that sanitize to empty (leak in the CVE-2026-129829 bound check; no upstream counterpart)
+Patch1018: rsyslog-8.24.0-imuxsock-empty-after-sanitize.patch
 
 %package crypto
 Summary: Encryption support
@@ -473,6 +505,22 @@ mv build doc
 
 %patch1001 -p1 -b .CVE-2026-78002
 %patch1002 -p1 -b .CVE-2026-92709
+%patch1003 -p1 -b .CVE-2026-129839
+%patch1004 -p1 -b .CVE-2026-146712
+%patch1005 -p1 -b .CVE-2026-146716
+%patch1006 -p1 -b .CVE-2026-146718
+%patch1007 -p1 -b .CVE-2026-146719
+%patch1008 -p1 -b .CVE-2026-146722
+%patch1009 -p1 -b .CVE-2026-146721
+%patch1010 -p1 -b .CVE-2026-146723
+%patch1011 -p1 -b .CVE-2026-146724
+%patch1012 -p1 -b .CVE-2026-151658
+%patch1013 -p1 -b .CVE-2026-129837
+%patch1014 -p1 -b .CVE-2026-129829
+%patch1015 -p1 -b .CVE-2026-129830
+%patch1016 -p1 -b .CVE-2026-129832
+%patch1017 -p1 -b .CVE-2026-129838
+%patch1018 -p1 -b .imuxsock-empty
 
 autoreconf 
 
@@ -732,6 +780,31 @@ done
 %{_libdir}/rsyslog/mmkubernetes.so
 
 %changelog
+* Mon Dec 21 2026 Jeff Uphoff <juphoff@ciq.com> - 8.24.0-57.3.3
+- imuxsock: bound the system timestamp rewrite (CVE-2026-129829)
+- imuxsock: keep the TAG parser cursor aligned with the timestamp
+  (CVE-2026-129830)
+- imuxsock: prevent the empty-TAG PID underwrite (CVE-2026-129832)
+- Keep the weekday number in range for timestamps with very low years
+  (CVE-2026-129837)
+- imuxsock: quote and escape plain trusted annotations (CVE-2026-129838)
+- Escape JSON template values made only of quotes and backslashes
+  (CVE-2026-129839)
+- Process property values with NUL bytes by length in template escaping
+  and property options (CVE-2026-146712)
+- Bound RainerScript replace() and wrap() results (CVE-2026-146716)
+- gtls: match x509/name peers only against the certificate's CN
+  attribute (CVE-2026-146718)
+- imuxsock: close file descriptors received via SCM_RIGHTS
+  (CVE-2026-146719)
+- imjournal: bound the size of journal-derived fields (CVE-2026-146721)
+- imjournal: escape control characters in syslog tags (CVE-2026-146722)
+- imklog: use only the leading PRI of a kernel log line (CVE-2026-146723)
+- imklog: escape control characters in kernel messages (CVE-2026-146724)
+- imfile: ignore symlinks whose target does not fit the input
+  (CVE-2026-151658)
+- imuxsock: release messages that sanitize to empty instead of leaking them
+
 * Wed Nov 25 2026 pmp <packager@ciq.com> - 8.24.0-57.2.3
 - Fix CVE-2026-92709
 
