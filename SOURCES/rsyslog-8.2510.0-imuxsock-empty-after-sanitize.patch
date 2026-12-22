@@ -1,0 +1,48 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Mon, 21 Dec 2026 23:35:39 +0000
+Subject: [PATCH] imuxsock: release messages that sanitize to empty
+
+The bound check added for CVE-2026-129829 sends a message whose PRI
+cursor is at or past the end of the sanitized raw message to the regular
+parser chain. A datagram made only of a trailing NUL and/or LF (a lone
+"\0", "\n" or "\n\0") sanitizes to zero bytes and takes that path. The
+listener's rate limiter (severity 1 by default) then parses it early,
+ParseMsg() rejects the empty message, and ratelimitMsg() discards it
+without freeing it; SubmitMsg() does not see the failure. Each such
+datagram leaked one message object, so a local writer on a configured
+imuxsock socket could grow rsyslogd's memory without bound.
+
+Release a message that sanitizes to zero bytes right after
+SanitizeMsg(). Such datagrams are no longer logged (upstream does not
+log them either); the regular-parser fallback stays for non-empty
+messages.
+
+Upstream rsyslog has the same fallback and the same rate limiter
+behaviour, so this change has no upstream counterpart.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ plugins/imuxsock/imuxsock.c | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/plugins/imuxsock/imuxsock.c b/plugins/imuxsock/imuxsock.c
+--- a/plugins/imuxsock/imuxsock.c
++++ b/plugins/imuxsock/imuxsock.c
+@@ -1032,6 +1032,13 @@
+          * rgerhards, 2015-03-03
+          */
+         CHKiRet(parser.SanitizeMsg(pMsg));
++        /* A message that sanitizes to nothing cannot be parsed: the regular
++         * parser rejects it, and the rate limiter does not free a message it
++         * fails to parse. Release it here. */
++        if (pMsg->iLenRawMsg == 0) {
++            msgDestruct(&pMsg);
++            FINALIZE;
++        }
+         /* Sanitizing may shorten the raw message. Never reuse a PRI cursor
+          * outside the current representation. */
+         if (offs >= pMsg->iLenRawMsg) {
+-- 
+2.52.1
+

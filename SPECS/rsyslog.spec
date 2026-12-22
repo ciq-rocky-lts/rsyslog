@@ -37,7 +37,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2510.0
-Release: 5.2%{?dist}.2
+Release: 5.3%{?dist}.2
 License: GPL-3.0-or-later AND Apache-2.0
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -82,6 +82,38 @@ Patch5: rsyslog-8.2510.0-CVE-2026-129837.patch
 Patch6: rsyslog-8.2510.0-CVE-2026-129833.patch
 # CVE-2026-93404 - adapted from github.com: https://github.com/rsyslog/rsyslog/pull/7983 (commits 762b6b068137dc9265aec6331caf3e9c50273eff and 931078d16f978d6888b9d87d120df04475c7e135; paths and context re-anchored to 8.2510.0, docs and tests omitted)
 Patch7: rsyslog-8.2510.0-CVE-2026-93404.patch
+# CVE-2026-129839 - from github.com: https://github.com/rsyslog/rsyslog/commit/91985b651483 (applied before the CVE-2026-146712 patch, which builds on it)
+Patch8: rsyslog-8.2510.0-CVE-2026-129839.patch
+# CVE-2026-146712 - backported from github.com: https://github.com/rsyslog/rsyslog/commit/cc53475d2454 and https://github.com/rsyslog/rsyslog/commit/de3cf8973910 (by-length handling applied to the 8.2510.0 property option and escape code)
+Patch9: rsyslog-8.2510.0-CVE-2026-146712.patch
+# CVE-2026-146716 - backported from github.com: https://github.com/rsyslog/rsyslog/commit/0a6901dd6f4f and https://github.com/rsyslog/rsyslog/commit/5dd369d05d34 (same change as RHEL 8.10/10.3; context adapted)
+Patch10: rsyslog-8.2510.0-CVE-2026-146716.patch
+# CVE-2026-146718 - from github.com: https://github.com/rsyslog/rsyslog/commit/eb7d0d889749
+Patch11: rsyslog-8.2510.0-CVE-2026-146718.patch
+# CVE-2026-146719 - from github.com: https://github.com/rsyslog/rsyslog/commit/ddbb1a84a547 and https://github.com/rsyslog/rsyslog/commit/ad041696252e
+Patch12: rsyslog-8.2510.0-CVE-2026-146719.patch
+# CVE-2026-146722 - from github.com: https://github.com/rsyslog/rsyslog/commit/46bebb16b659 (applied before the CVE-2026-146721 patch, which builds on it)
+Patch13: rsyslog-8.2510.0-CVE-2026-146722.patch
+# CVE-2026-146721 - adapted from github.com: https://github.com/rsyslog/rsyslog/commit/9248349d8d3d (context adapted to 8.2510.0)
+Patch14: rsyslog-8.2510.0-CVE-2026-146721.patch
+# CVE-2026-146723 - adapted from github.com: https://github.com/rsyslog/rsyslog/commit/3af31bcda96a and https://github.com/rsyslog/rsyslog/commit/548b01a5d89c (context adapted to 8.2510.0)
+Patch15: rsyslog-8.2510.0-CVE-2026-146723.patch
+# CVE-2026-146724 - from github.com: https://github.com/rsyslog/rsyslog/commit/4e49fc9a94f5 and https://github.com/rsyslog/rsyslog/commit/b0a7220402b9
+Patch16: rsyslog-8.2510.0-CVE-2026-146724.patch
+# CVE-2026-151658 - adapted from github.com: https://github.com/rsyslog/rsyslog/commit/07063a635a7e and https://github.com/rsyslog/rsyslog/commit/362ce210ace5
+Patch17: rsyslog-8.2510.0-CVE-2026-151658.patch
+# GHSA-2vfx-pj53-8x2c (no CVE ID yet) - from github.com: https://github.com/rsyslog/rsyslog/commit/ff7d7c76cb17
+Patch18: rsyslog-8.2510.0-GHSA-2vfx-pj53-8x2c.patch
+# CVE-2026-129829 - backported from github.com: https://github.com/rsyslog/rsyslog/commit/02c74f597370 and https://github.com/rsyslog/rsyslog/commit/3e55c09d60d9, plus the parse-cursor line of https://github.com/rsyslog/rsyslog/commit/d2fcc3dd9fce (with UseSysTimeStamp the raw message now carries the receive timestamp)
+Patch19: rsyslog-8.2510.0-CVE-2026-129829.patch
+# CVE-2026-129830 - backported from github.com: https://github.com/rsyslog/rsyslog/commit/fc9a1e91d8bb
+Patch20: rsyslog-8.2510.0-CVE-2026-129830.patch
+# CVE-2026-129832 - from github.com: https://github.com/rsyslog/rsyslog/commit/4922c251bdcf
+Patch21: rsyslog-8.2510.0-CVE-2026-129832.patch
+# CVE-2026-129838 - backported from github.com: https://github.com/rsyslog/rsyslog/commit/b78142961aa7
+Patch22: rsyslog-8.2510.0-CVE-2026-129838.patch
+# imuxsock: release messages that sanitize to empty (leak in the CVE-2026-129829 bound check; no upstream counterpart)
+Patch23: rsyslog-8.2510.0-imuxsock-empty-after-sanitize.patch
 
 Recommends: logrotate
 Obsoletes: rsyslog-logrotate < 8.2310.0-2
@@ -400,6 +432,22 @@ This module allows rsyslog to send messages to a RabbitMQ server.
 %patch5 -p1
 %patch6 -p1
 %patch7 -p1
+%patch -P 8 -p1
+%patch -P 9 -p1
+%patch -P 10 -p1
+%patch -P 11 -p1
+%patch -P 12 -p1
+%patch -P 13 -p1
+%patch -P 14 -p1
+%patch -P 15 -p1
+%patch -P 16 -p1
+%patch -P 17 -p1
+%patch -P 18 -p1
+%patch -P 19 -p1
+%patch -P 20 -p1
+%patch -P 21 -p1
+%patch -P 22 -p1
+%patch -P 23 -p1
 
 %if %{with omamqp1}
 # Unpack qpid-proton
@@ -786,6 +834,24 @@ done
 
 
 %changelog
+* Mon Dec 21 2026 Jeff Uphoff <juphoff@ciq.com> - 8.2510.0-5.3.2
+- imuxsock: bound the system timestamp rewrite (CVE-2026-129829)
+- imuxsock: keep the TAG parser cursor aligned with the timestamp (CVE-2026-129830)
+- imuxsock: prevent the empty-TAG PID underwrite (CVE-2026-129832)
+- imuxsock: quote and escape plain trusted annotations (CVE-2026-129838)
+- Escape JSON field values made only of quotes or backslashes (CVE-2026-129839)
+- Handle NUL bytes in template escaping and property options (CVE-2026-146712)
+- Bound RainerScript replace() and wrap() results (CVE-2026-146716)
+- gtls: match x509/name peers only against the CN attribute (CVE-2026-146718)
+- imuxsock: close file descriptors received via SCM_RIGHTS (CVE-2026-146719)
+- imjournal: bound the size of journal-derived fields (CVE-2026-146721)
+- imjournal: escape control characters in journal tags (CVE-2026-146722)
+- imklog: use only the leading PRI of a kernel log line (CVE-2026-146723)
+- imklog: escape control characters in kernel messages (CVE-2026-146724)
+- imfile: ignore symlinks whose target does not fit the edge (CVE-2026-151658)
+- omusrmsg: write user messages only to real terminal devices (GHSA-2vfx-pj53-8x2c)
+- imuxsock: release messages that sanitize to empty instead of leaking them
+
 * Mon Dec 14 2026 pmp <packager@ciq.com> - 8.2510.0-5.2.2
 - Fix CVE-2026-93404
 
