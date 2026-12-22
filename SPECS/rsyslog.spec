@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2412.0
-Release: 1.4%{?dist}
+Release: 1.5%{?dist}
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -64,6 +64,51 @@ Patch1009: rsyslog-8.2412.0-CVE-2026-129834-imdtls.patch
 Patch1010: rsyslog-8.2412.0-CVE-2026-129835-imdtls.patch
 # CVE-2026-92709 - adapted from github.com: https://github.com/rsyslog/rsyslog/commit/f3aa2ca062c418a8f9f656d5e969bb06b3676a2a.patch (relative to the source it omits 474 changed lines)
 Patch1011: rsyslog-8.2412.0-CVE-2026-92709.patch
+# CVE-2026-146716 - RainerScript replace()/wrap() result length overflow
+# RHEL 8.10 rainerscript-fix-replace-overflow.patch (adapted: glblGetMaxLine(runConf)), upstream:
+# https://github.com/rsyslog/rsyslog/commit/0a6901dd6f4f3e6c99097179f1cfeb8e1820bcdc
+# https://github.com/rsyslog/rsyslog/commit/5dd369d05d3414f9e7ea76bc4e4ccbb155736b9f
+Patch1012: rsyslog-8.2412.0-CVE-2026-146716.patch
+# CVE-2026-146712 - template escaping / property options and NUL bytes; backport of
+# https://github.com/rsyslog/rsyslog/commit/cc53475d2454705de8a0caa6a379d41e06badf10
+Patch1013: rsyslog-8.2412.0-CVE-2026-146712.patch
+# CVE-2026-146718 - gtls x509/name: match the real CN attribute; backport of
+# https://github.com/rsyslog/rsyslog/commit/eb7d0d88974986ceaebd4ee8a40905ad598bf441
+Patch1014: rsyslog-8.2412.0-CVE-2026-146718.patch
+# CVE-2026-146719 - imuxsock: close SCM_RIGHTS descriptors (incl. zero-length datagrams); backport of
+# https://github.com/rsyslog/rsyslog/commit/ddbb1a84a547f08814d694e1e75fd7d775df25f4
+# https://github.com/rsyslog/rsyslog/commit/ad041696252e70f4ef96141219aebdbfc4baf222
+Patch1015: rsyslog-8.2412.0-CVE-2026-146719.patch
+# CVE-2026-146722 - imjournal: escape control characters in tags; backport of
+# https://github.com/rsyslog/rsyslog/commit/46bebb16b659bd571bd564c79ad72f401e46b9f5
+Patch1016: rsyslog-8.2412.0-CVE-2026-146722.patch
+# CVE-2026-146721 - imjournal: bound journal-derived fields (apply after 1016); backport of
+# https://github.com/rsyslog/rsyslog/commit/9248349d8d3d270ff0b51a4a035ccff1c89bbf83
+Patch1017: rsyslog-8.2412.0-CVE-2026-146721.patch
+# CVE-2026-146723 - imklog: use only the leading PRI; backport of
+# https://github.com/rsyslog/rsyslog/commit/3af31bcda96a588bdbd8db438149b852103490fe
+# https://github.com/rsyslog/rsyslog/commit/548b01a5d89c80b5cdbf2dbf50c4cbe28642b0ec
+Patch1018: rsyslog-8.2412.0-CVE-2026-146723.patch
+# CVE-2026-146724 - imklog: escape control characters; backport of
+# https://github.com/rsyslog/rsyslog/commit/4e49fc9a94f5cf41d1a3069bdf26a57d215d5e51
+# https://github.com/rsyslog/rsyslog/commit/b0a7220402b93d05c2fa343e7c4481e398ce4bb5
+Patch1019: rsyslog-8.2412.0-CVE-2026-146724.patch
+# CVE-2026-151658 - imfile: symlink target must fit the edge; backport of
+# https://github.com/rsyslog/rsyslog/commit/362ce210ace5aa31902afff4bb2a482a6dc7e04e
+# https://github.com/rsyslog/rsyslog/commit/07063a635a7efb75fcecade14b46e026894b6eb2
+Patch1020: rsyslog-8.2412.0-CVE-2026-151658.patch
+# GHSA-2vfx-pj53-8x2c (no CVE assigned yet) - omusrmsg: write only to real terminals; backport of
+# https://github.com/rsyslog/rsyslog/commit/ff7d7c76cb174ad423cfe5ca57c134ebca2f12aa
+Patch1021: rsyslog-8.2412.0-omusrmsg-real-terminals.patch
+# https://github.com/rsyslog/rsyslog/commit/02c74f59737094e7ecc55f7df8d64d197538fe5b
+# https://github.com/rsyslog/rsyslog/commit/3e55c09d60d93a31516496567471f23ff810087c
+# plus the parse-cursor line of https://github.com/rsyslog/rsyslog/commit/d2fcc3dd9fcec21fc0e9bbb03bd4edff737ffed4
+# (with UseSysTimeStamp the raw message now carries the receive timestamp)
+Patch1022: rsyslog-8.2412.0-CVE-2026-129829.patch
+# https://github.com/rsyslog/rsyslog/commit/fc9a1e91d8bba76faf7a4349dc3b1cda0e47254f
+Patch1023: rsyslog-8.2412.0-CVE-2026-129830.patch
+# imuxsock: release messages that sanitize to empty (leak in the CVE-2026-129829 bound check; no upstream counterpart)
+Patch1024: rsyslog-8.2412.0-imuxsock-empty-after-sanitize.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -309,6 +354,19 @@ mv build doc
 %patch -P 1009 -p1
 %patch -P 1010 -p1
 %patch1011 -p1
+%patch -P 1012 -p1
+%patch -P 1013 -p1
+%patch -P 1014 -p1
+%patch -P 1015 -p1
+%patch -P 1016 -p1
+%patch -P 1017 -p1
+%patch -P 1018 -p1
+%patch -P 1019 -p1
+%patch -P 1020 -p1
+%patch -P 1021 -p1
+%patch -P 1022 -p1
+%patch -P 1023 -p1
+%patch -P 1024 -p1
 
 # Unpack qpid-proton for rhel
 %setup -q -D -T -b 6
@@ -575,6 +633,21 @@ done
 
 
 %changelog
+* Mon Dec 21 2026 Jeff Uphoff <juphoff@ciq.com> - 8.2412.0-1.5
+- Fix CVE-2026-129829
+- Fix CVE-2026-129830
+- Fix CVE-2026-146712
+- Fix CVE-2026-146716
+- Fix CVE-2026-146718
+- Fix CVE-2026-146719
+- Fix CVE-2026-146721
+- Fix CVE-2026-146722
+- Fix CVE-2026-146723
+- Fix CVE-2026-146724
+- Fix CVE-2026-151658
+- omusrmsg: write user messages only to real terminals (GHSA-2vfx-pj53-8x2c)
+- imuxsock: release messages that sanitize to empty instead of leaking them
+
 * Sat Dec 12 2026 pmp <packager@ciq.com> - 8.2412.0-1.4
 - Fix CVE-2026-92709
 
