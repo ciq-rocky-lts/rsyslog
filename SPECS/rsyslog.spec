@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 113.4%{?dist}.1
+Release: 113.5%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -78,6 +78,8 @@ Patch1017: rsyslog-8.2102.0-CVE-2026-129832.patch
 Patch1018: rsyslog-8.2102.0-CVE-2026-129838.patch
 # mmanon: reject over-long IPv4 octets (no CVE) - backported from upstream rsyslog commit a335ec06f, plus the syntax_ipv4() bounds checks of 768686e15
 Patch1019: rsyslog-8.2102.0-mmanon-ipv4-octets.patch
+# imuxsock: release messages that sanitize to empty (leak in the CVE-2026-129829 bound check; no upstream counterpart)
+Patch1020: rsyslog-8.2102.0-imuxsock-empty-after-sanitize.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -355,6 +357,7 @@ mv build doc
 %patch1017 -p1 -b .CVE-2026-129832
 %patch1018 -p1 -b .CVE-2026-129838
 %patch1019 -p1 -b .mmanon-ipv4-octets
+%patch1020 -p1 -b .imuxsock-empty
 
 pushd ..
 %patch9 -p1 -b .openssl-compatibility
@@ -620,6 +623,9 @@ done
 
 
 %changelog
+* Mon Dec 21 2026 Jeff Uphoff <juphoff@ciq.com> - 8.2102.0-113.5.1
+- imuxsock: release messages that sanitize to empty instead of leaking them (regression in 113.4)
+
 * Mon Dec 21 2026 Jeff Uphoff <juphoff@ciq.com> - 8.2102.0-113.4.1
 - Fix CVE-2026-129829
 - Fix CVE-2026-129830
