@@ -5,7 +5,7 @@
 Summary: Enhanced system logging and kernel message trapping daemon
 Name: rsyslog
 Version: 8.2102.0
-Release: 113.3%{?dist}.1
+Release: 113.4%{?dist}.1
 License: (GPLv3+ and ASL 2.0)
 URL: http://www.rsyslog.com/
 Source0: http://www.rsyslog.com/files/download/rsyslog/%{name}-%{version}.tar.gz
@@ -50,6 +50,34 @@ Patch1003: rsyslog-8.2102.0-CVE-2026-92709.patch
 Patch1004: rsyslog-8.2102.0-CVE-2026-129837.patch
 # CVE-2026-129833 - verbatim from gitlab.com (verified byte-identical): https://gitlab.com/ctrl-iq/linux/rocky/lts/src/rsyslog/-/raw/lts96-9/SOURCES/rsyslog-8.2412.0-CVE-2026-129833.patch
 Patch1005: rsyslog-8.2102.0-CVE-2026-129833.patch
+# CVE-2026-146712 - backported from upstream rsyslog commits cc53475d2 and de3cf8973 (template/property options handle NUL bytes by length)
+Patch1006: rsyslog-8.2102.0-CVE-2026-146712.patch
+# CVE-2026-146716 - verbatim from Rocky Linux (RHEL 8.10 8.2102.0-15.el8_10.4): https://git.rockylinux.org/staging/rpms/rsyslog/-/raw/imports/r8/rsyslog-8.2102.0-15.el8_10.7/SOURCES/rainerscript-fix-replace-overflow.patch
+Patch1007: rsyslog-8.2102.0-CVE-2026-146716.patch
+# CVE-2026-146718 - backported from upstream rsyslog commit eb7d0d889 (gtls x509/name: match the real CN attribute only)
+Patch1008: rsyslog-8.2102.0-CVE-2026-146718.patch
+# CVE-2026-146719 - backported from upstream rsyslog commits ddbb1a84a and ad0416962 (imuxsock: close SCM_RIGHTS descriptors)
+Patch1009: rsyslog-8.2102.0-CVE-2026-146719.patch
+# CVE-2026-146722 - backported from upstream rsyslog commit 46bebb16b (imjournal: escape control characters in tags)
+Patch1010: rsyslog-8.2102.0-CVE-2026-146722.patch
+# CVE-2026-146721 - backported from upstream rsyslog commit 9248349d8 (imjournal: bound journal-derived fields; applies after CVE-2026-146722)
+Patch1011: rsyslog-8.2102.0-CVE-2026-146721.patch
+# CVE-2026-146723 - backported from upstream rsyslog commit 3af31bcda (imklog: use only the leading PRI)
+Patch1012: rsyslog-8.2102.0-CVE-2026-146723.patch
+# CVE-2026-146724 - backported from upstream rsyslog commits 4e49fc9a9 and b0a722040 (imklog: escape control characters)
+Patch1013: rsyslog-8.2102.0-CVE-2026-146724.patch
+# CVE-2026-151658 - backported from upstream rsyslog commits 362ce210a and 07063a635 (imfile: symlink edge-type checks)
+Patch1014: rsyslog-8.2102.0-CVE-2026-151658.patch
+# CVE-2026-129829 - backported from upstream rsyslog commits 02c74f597 and 3e55c09d6 plus the parse-cursor line of d2fcc3dd9 (imuxsock: bound the system timestamp rewrite; with UseSysTimeStamp the raw message now carries the receive timestamp)
+Patch1015: rsyslog-8.2102.0-CVE-2026-129829.patch
+# CVE-2026-129830 - backported from upstream rsyslog commit fc9a1e91d (imuxsock: keep the TAG parser cursor aligned with the timestamp; applies after CVE-2026-129829)
+Patch1016: rsyslog-8.2102.0-CVE-2026-129830.patch
+# CVE-2026-129832 - backported from upstream rsyslog commit 4922c251b (imuxsock: prevent the empty-TAG PID underwrite)
+Patch1017: rsyslog-8.2102.0-CVE-2026-129832.patch
+# CVE-2026-129838 - backported from upstream rsyslog commit b78142961 (imuxsock: quote and escape plain trusted annotations)
+Patch1018: rsyslog-8.2102.0-CVE-2026-129838.patch
+# mmanon: reject over-long IPv4 octets (no CVE) - backported from upstream rsyslog commit a335ec06f, plus the syntax_ipv4() bounds checks of 768686e15
+Patch1019: rsyslog-8.2102.0-mmanon-ipv4-octets.patch
 
 BuildRequires: make
 BuildRequires: gcc
@@ -313,6 +341,20 @@ mv build doc
 %patch1003 -p1 -b .CVE-2026-92709
 %patch1004 -p1 -b .CVE-2026-129837
 %patch1005 -p1 -b .CVE-2026-129833
+%patch1006 -p1 -b .CVE-2026-146712
+%patch1007 -p1 -b .CVE-2026-146716
+%patch1008 -p1 -b .CVE-2026-146718
+%patch1009 -p1 -b .CVE-2026-146719
+%patch1010 -p1 -b .CVE-2026-146722
+%patch1011 -p1 -b .CVE-2026-146721
+%patch1012 -p1 -b .CVE-2026-146723
+%patch1013 -p1 -b .CVE-2026-146724
+%patch1014 -p1 -b .CVE-2026-151658
+%patch1015 -p1 -b .CVE-2026-129829
+%patch1016 -p1 -b .CVE-2026-129830
+%patch1017 -p1 -b .CVE-2026-129832
+%patch1018 -p1 -b .CVE-2026-129838
+%patch1019 -p1 -b .mmanon-ipv4-octets
 
 pushd ..
 %patch9 -p1 -b .openssl-compatibility
@@ -578,6 +620,23 @@ done
 
 
 %changelog
+* Mon Dec 21 2026 Jeff Uphoff <juphoff@ciq.com> - 8.2102.0-113.4.1
+- Fix CVE-2026-129829
+- Fix CVE-2026-129830
+- Fix CVE-2026-129832
+- Fix CVE-2026-129838
+- Fix CVE-2026-129839
+- Fix CVE-2026-146712
+- Fix CVE-2026-146716
+- Fix CVE-2026-146718
+- Fix CVE-2026-146719
+- Fix CVE-2026-146721
+- Fix CVE-2026-146722
+- Fix CVE-2026-146723
+- Fix CVE-2026-146724
+- Fix CVE-2026-151658
+- mmanon: reject over-long IPv4 octets (upstream a335ec06f)
+
 * Fri Dec 11 2026 pmp <packager@ciq.com> - 8.2102.0-113.3.1
 - Fix CVE-2026-92709
 - Fix CVE-2026-129837

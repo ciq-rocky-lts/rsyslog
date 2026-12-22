@@ -1,0 +1,156 @@
+From 54e15a4c39fb2a6fe59948c9e1decfa1b481a381 Mon Sep 17 00:00:00 2001
+From: Jeff Uphoff <juphoff@ciq.com>
+Date: Mon, 21 Dec 2026 20:07:42 +0000
+Subject: [PATCH] mmanon: reject over-long IPv4 octets
+
+syntax_ipv4() accepted octets with any number of leading digits as long
+as their value was at most 255 (getPosInt() reads every digit), e.g.
+"10.0000000000000000001.2.3". anonipv4() then copied the whole token
+into the 16-byte address buffer, whose length check is only an
+assert() (compiled out in release builds), and strcpy()'d it into
+caddress[16]: a stack buffer overflow reachable with mmanon's default
+ipv4 settings from any input that feeds an mmanon action. No CVE has
+been assigned; it is the plain-IPv4 sibling of CVE-2026-129833.
+
+Backport of upstream rsyslog commit
+  a335ec06f "mmanon: Simplified and fixed IPv4 digit detection."
+(rsyslog 8.2208.0; applies unchanged to 8.2102.0): accept at most three
+digits per octet (isPosByte()), so an IPv4 token is at most 15 bytes.
+
+Also adds the three syntax_ipv4() buffer-end checks from upstream
+  768686e15 "mmanon: defensively harden IP suffix parsing"
+because a335ec06f's new isdigit(buf[i]) after each dot can otherwise
+read one byte past the scanned buffer when a message ends in a dot.
+The rest of 768686e15 (syntax_embedded() length) is not included.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ plugins/mmanon/mmanon.c | 64 +++++++++++++++++++++++++----------------
+ 1 file changed, 39 insertions(+), 25 deletions(-)
+
+diff --git a/plugins/mmanon/mmanon.c b/plugins/mmanon/mmanon.c
+index 1edf1fe..7d8c9f5 100644
+--- a/plugins/mmanon/mmanon.c
++++ b/plugins/mmanon/mmanon.c
+@@ -22,6 +22,7 @@
+ #include "config.h"
+ #include "rsyslog.h"
+ #include <stdio.h>
++#include <ctype.h>
+ #include <stdarg.h>
+ #include <stdlib.h>
+ #include <string.h>
+@@ -388,72 +389,85 @@ getHexVal(char c)
+ }
+ 
+ 
+-/* returns -1 if no integer found, else integer */
+-static int64_t
+-getPosInt(const uchar *const __restrict__ buf,
++/* returns 1 if valid IPv4 digit, 0 if not */
++static int
++isPosByte(const uchar *const __restrict__ buf,
+ 	const size_t buflen,
+ 	size_t *const __restrict__ nprocessed)
+ {
+-	int64_t val = 0;
++	int val = 0; /* Default means no byte found */
+ 	size_t i;
+-	for(i = 0 ; i < buflen ; i++) {
+-		if('0' <= buf[i] && buf[i] <= '9')
+-			val = val*10 + buf[i]-'0';
+-		else
++	for(i = 0 ; i < buflen; i++) {
++		if('0' <= buf[i] && buf[i] <= '9') {
++			/* Maximum 3 digits for single IPv4 Number, we only copy up to 4 numbers
++			 * but process forward to non digits */
++			if (i < 4) {
++				val = val*10 + buf[i]-'0';
++			}
++		} else
+ 			break;
+ 	}
+ 	*nprocessed = i;
+-	if(i == 0)
+-		val = -1;
+-	return val;
++	/* Return 1 if more than 1 and less the 4 digits and between 0 and 255 */
++	if(	i > 0 &&
++		i < 4 &&
++		(val >= 0 && val <= 255)) {
++		return 1;
++	} else {
++		return 0;
++	}
+ }
+ 
+ /* 1 - is IPv4, 0 not */
+-
+ static int
+ syntax_ipv4(const uchar *const __restrict__ buf,
+ 	const size_t buflen,
+ 	size_t *const __restrict__ nprocessed)
+ {
+-	int64_t val;
+-	size_t nproc;
++	size_t nproc = 0;
+ 	size_t i;
+ 	int r = 0;
+-
+-	val = getPosInt(buf, buflen, &i);
+-	if(val < 0 || val > 255)
++	if(isPosByte(buf, buflen, &i) == 0) {
+ 		goto done;
+-
++	}
+ 	if(i >= buflen || buf[i] != '.') {
+ 		goto done;
+ 	}
+ 	i++;
+-	val = getPosInt(buf+i, buflen-i, &nproc);
+-	if(val < 0 || val > 255)
++	if(i >= buflen) {
+ 		goto done;
++	}
++	if(isdigit(buf[i]) == 0 || isPosByte(buf+i, buflen-i, &nproc) == 0) {
++		goto done;
++	}
+ 	i += nproc;
+ 
+ 	if(i >= buflen || buf[i] != '.') {
+ 		goto done;
+ 	}
+ 	i++;
+-	val = getPosInt(buf+i, buflen-i, &nproc);
+-	if(val < 0 || val > 255)
++	if(i >= buflen) {
+ 		goto done;
++	}
++	if(isdigit(buf[i]) == 0 || isPosByte(buf+i, buflen-i, &nproc) == 0) {
++		goto done;
++	}
+ 	i += nproc;
+ 
+ 	if(i >= buflen || buf[i] != '.') {
+ 		goto done;
+ 	}
+ 	i++;
+-	val = getPosInt(buf+i, buflen-i, &nproc);
+-	if(val < 0 || val > 255)
++	if(i >= buflen) {
+ 		goto done;
++	}
++	if(isdigit(buf[i]) == 0 || isPosByte(buf+i, buflen-i, &nproc) == 0) {
++		goto done;
++	}
+ 	i += nproc;
+ 
+ 	*nprocessed = i;
+ 	r = 1;
+-
+ done:
+ 	return r;
+ }
+-- 
+2.52.1
+
